@@ -11,20 +11,22 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { Toaster } from "@/components/ui/sonner";
+import { supabase } from "@/integrations/supabase/client";
 
 function NotFoundComponent() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
-        <h1 className="text-7xl font-bold text-foreground">404</h1>
-        <h2 className="mt-4 text-xl font-semibold text-foreground">Page not found</h2>
+        <h1 className="font-display text-7xl text-foreground">404</h1>
+        <h2 className="mt-4 text-xl font-medium text-foreground">Page not found</h2>
         <p className="mt-2 text-sm text-muted-foreground">
           The page you're looking for doesn't exist or has been moved.
         </p>
         <div className="mt-6">
           <Link
             to="/"
-            className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+            className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:opacity-90"
           >
             Go home
           </Link>
@@ -48,7 +50,7 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
           This page didn't load
         </h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          Something went wrong on our end. You can try refreshing or head back home.
+          Something went wrong on our end. Try again or head back home.
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-2">
           <button
@@ -56,7 +58,7 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
               router.invalidate();
               reset();
             }}
-            className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+            className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90"
           >
             Try again
           </button>
@@ -77,47 +79,51 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Portfolio - Debarjun Chatterjee" },
+      { title: "Petratos — Your Personal AI Assistant" },
       {
         name: "description",
         content:
-          "AI Portfolio Boost showcases AI/ML engineering projects and skills, highlighting expertise in building intelligent applications.",
+          "Chat, analyze files, search the web, and get intelligent assistance in real time with Petratos, a premium AI assistant.",
       },
-      { name: "author", content: "Lovable" },
-      { property: "og:title", content: "Portfolio - Debarjun Chatterjee" },
+      { property: "og:title", content: "Petratos — Your Personal AI Assistant" },
+      {
+        property: "og:description",
+        content: "A warm, fast AI assistant with memory, image understanding, and custom personas.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: "Petratos — Your Personal AI Assistant" },
+      {
+        name: "description",
+        content:
+          "Aura AI is a production-ready AI chat assistant offering natural conversations, file analysis, and web search.",
+      },
       {
         property: "og:description",
         content:
-          "AI Portfolio Boost showcases AI/ML engineering projects and skills, highlighting expertise in building intelligent applications.",
+          "Aura AI is a production-ready AI chat assistant offering natural conversations, file analysis, and web search.",
       },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
-      { name: "twitter:site", content: "@Lovable" },
-      { name: "twitter:title", content: "Portfolio - Debarjun Chatterjee" },
       {
         name: "twitter:description",
         content:
-          "AI Portfolio Boost showcases AI/ML engineering projects and skills, highlighting expertise in building intelligent applications.",
+          "Aura AI is a production-ready AI chat assistant offering natural conversations, file analysis, and web search.",
       },
       {
         property: "og:image",
         content:
-          "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/259a8de4-1c9d-48ff-827d-bc19afad323b/id-preview-6c7b2b44--1f33b62a-7a3a-4b74-b9c9-4a63613deeda.lovable.app-1781582469920.png",
+          "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/09ef2685-c32f-442c-bae3-7c2357268ff1/id-preview-dea0d632--7288b533-fea3-4005-97fc-204f6e08d715.lovable.app-1781676753015.png",
       },
       {
         name: "twitter:image",
         content:
-          "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/259a8de4-1c9d-48ff-827d-bc19afad323b/id-preview-6c7b2b44--1f33b62a-7a3a-4b74-b9c9-4a63613deeda.lovable.app-1781582469920.png",
+          "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/09ef2685-c32f-442c-bae3-7c2357268ff1/id-preview-dea0d632--7288b533-fea3-4005-97fc-204f6e08d715.lovable.app-1781676753015.png",
       },
     ],
     links: [
+      { rel: "stylesheet", href: appCss },
       {
         rel: "stylesheet",
-        href: appCss,
-      },
-      {
-        rel: "icon",
-        href: "/favicon.jpeg",
+        href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap",
       },
     ],
   }),
@@ -129,7 +135,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" className="dark">
       <head>
         <HeadContent />
       </head>
@@ -143,11 +149,21 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const router = useRouter();
+
+  useEffect(() => {
+    const { data: sub } = supabase.auth.onAuthStateChange((event) => {
+      if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
+      router.invalidate();
+      if (event !== "SIGNED_OUT") queryClient.invalidateQueries();
+    });
+    return () => sub.subscription.unsubscribe();
+  }, [router, queryClient]);
 
   return (
     <QueryClientProvider client={queryClient}>
-      {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <Outlet />
+      <Toaster />
     </QueryClientProvider>
   );
 }
